@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fullscreen Media</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background: #000;
+            cursor: pointer;
+        }
+
+        #image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            transition: opacity 0.5s ease;
+        }
+
+        #video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        #image.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #video.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #hint {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-family: Arial, sans-serif;
+            font-size: 18px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            opacity: 0;
+            animation: fadeInOut 3s ease-in-out infinite;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 0.8; }
+        }
+    </style>
+</head>
+<body>
+    <img id="image" src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80" alt="Fullscreen Image">
+    <video id="video" preload="auto" loop>
+        <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+    </video>
+    <div id="hint">Click anywhere to play video</div>
+
+    <script>
+        const image = document.getElementById('image');
+        const video = document.getElementById('video');
+        const hint = document.getElementById('hint');
+        let videoStarted = false;
+
+        document.body.addEventListener('click', startVideo);
+        document.body.addEventListener('touchstart', startVideo);
+        document.body.addEventListener('keydown', startVideo);
+
+        function startVideo(e) {
+            if (videoStarted) return;
+            
+            videoStarted = true;
+            hint.style.display = 'none';
+            image.classList.add('hidden');
+            video.classList.add('visible');
+            
+            video.play().catch(err => {
+                console.error('Video playback failed:', err);
+            });
+            
+            document.body.style.cursor = 'default';
+        }
+
+        // Preload video
+        video.load();
+    </script>
+</body>
+</html>
